@@ -45,6 +45,7 @@ async def startup_event():
     from app.db.session import create_tables
     create_tables()
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
+    logger.info(f"CORS_ORIGINS: {settings.CORS_ORIGINS}")
 
 
 @app.on_event("shutdown")

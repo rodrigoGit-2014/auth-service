@@ -1,6 +1,7 @@
+import json
 from typing import List
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import Field, field_validator
 
 
 class Settings(BaseSettings):
@@ -18,6 +19,16 @@ class Settings(BaseSettings):
         default=["http://localhost:3000", "http://localhost:8080"],
         description="Allowed CORS origins"
     )
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v):
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except json.JSONDecodeError:
+                return [origin.strip() for origin in v.split(",") if origin.strip()]
+        return v
 
     API_V1_PREFIX: str = Field(default="/api/v1", description="API v1 path prefix")
     PORT: int = Field(default=8001, description="Server port")
