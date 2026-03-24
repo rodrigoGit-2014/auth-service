@@ -27,7 +27,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -45,7 +45,7 @@ async def startup_event():
     from app.db.session import create_tables
     create_tables()
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
-    logger.info(f"CORS_ORIGINS: {settings.CORS_ORIGINS}")
+    logger.info(f"CORS_ORIGINS: {settings.cors_origins_list}")
 
 
 @app.on_event("shutdown")

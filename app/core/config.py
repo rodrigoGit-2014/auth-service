@@ -1,7 +1,7 @@
 import json
 from typing import List
 from pydantic_settings import BaseSettings
-from pydantic import Field, field_validator
+from pydantic import Field, computed_field
 
 
 class Settings(BaseSettings):
@@ -15,20 +15,21 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = Field(default="INFO", description="Logging level")
     DEBUG: bool = Field(default=False, description="Debug mode")
 
-    CORS_ORIGINS: List[str] = Field(
-        default=["http://localhost:3000", "http://localhost:8080"],
-        description="Allowed CORS origins"
+    CORS_ORIGINS: str = Field(
+        default="http://localhost:3000,http://localhost:8080",
+        description="Allowed CORS origins (comma-separated or JSON array)"
     )
 
-    @field_validator("CORS_ORIGINS", mode="before")
-    @classmethod
-    def parse_cors_origins(cls, v):
-        if isinstance(v, str):
-            try:
-                return json.loads(v)
-            except json.JSONDecodeError:
-                return [origin.strip() for origin in v.split(",") if origin.strip()]
-        return v
+    @computed_field
+    @property
+    def cors_origins_list(self) -> List[str]:
+        try:
+            parsed = json.loads(self.CORS_ORIGINS)
+            if isinstance(parsed, list):
+                return parsed
+        except (json.JSONDecodeError, TypeError):
+            pass
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
 
     API_V1_PREFIX: str = Field(default="/api/v1", description="API v1 path prefix")
     PORT: int = Field(default=8001, description="Server port")
